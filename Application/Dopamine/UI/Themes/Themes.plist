@@ -6,7 +6,7 @@
 		<key>key</key>
 		<string>default</string>
 		<key>name</key>
-		<string>Dopamine</string>
+		<string>Vsakyer</string>
 		<key>image</key>
 		<string>Background_Green.jpg</string>
 		<key>actionMenuColor</key>
@@ -93,6 +93,8 @@
 	<dict>
 		<key>key</key>
 		<string>vsaktech</string>
+		<key>icon</key>
+		<string>AppIcon_Neon</string>
 		<key>name</key>
 		<string>VsakTech Neon</string>
 		<key>image</key>
@@ -111,6 +113,8 @@
 	<dict>
 		<key>key</key>
 		<string>aqua</string>
+		<key>icon</key>
+		<string>AppIcon_Aqua</string>
 		<key>name</key>
 		<string>Aqua Wave</string>
 		<key>image</key>
@@ -129,6 +133,8 @@
 	<dict>
 		<key>key</key>
 		<string>sunset</string>
+		<key>icon</key>
+		<string>AppIcon_Sunset</string>
 		<key>name</key>
 		<string>Sunset</string>
 		<key>image</key>
@@ -147,6 +153,8 @@
 	<dict>
 		<key>key</key>
 		<string>toxic</string>
+		<key>icon</key>
+		<string>AppIcon_Toxic</string>
 		<key>name</key>
 		<string>Toxic Lime</string>
 		<key>image</key>
@@ -165,6 +173,8 @@
 	<dict>
 		<key>key</key>
 		<string>sakura</string>
+		<key>icon</key>
+		<string>AppIcon_Sakura</string>
 		<key>name</key>
 		<string>Sakura</string>
 		<key>image</key>
@@ -183,6 +193,8 @@
 	<dict>
 		<key>key</key>
 		<string>ocean</string>
+		<key>icon</key>
+		<string>AppIcon_Ocean</string>
 		<key>name</key>
 		<string>Midnight Ocean</string>
 		<key>image</key>
@@ -201,6 +213,8 @@
 	<dict>
 		<key>key</key>
 		<string>gold</string>
+		<key>icon</key>
+		<string>AppIcon_Gold</string>
 		<key>name</key>
 		<string>Golden Hour</string>
 		<key>image</key>
@@ -219,6 +233,8 @@
 	<dict>
 		<key>key</key>
 		<string>galaxy</string>
+		<key>icon</key>
+		<string>AppIcon_Galaxy</string>
 		<key>name</key>
 		<string>Galaxy</string>
 		<key>image</key>

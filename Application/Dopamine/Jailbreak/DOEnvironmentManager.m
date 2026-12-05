@@ -42,19 +42,32 @@
     dispatch_async(dispatch_get_main_queue(), ^{
         if (self->_respringWindow) return;
         UIWindowScene *scene = (UIWindowScene *)UIApplication.sharedApplication.connectedScenes.anyObject;
+        DOSceneDelegate *sceneDelegate = (DOSceneDelegate *)scene.delegate;
+        UIWindow *appWindow = sceneDelegate.window;
         UIWindow *window = [[UIWindow alloc] initWithWindowScene:scene];
         window.windowLevel = UIWindowLevelAlert + 1;
         window.rootViewController = [DORespringViewController new];
         window.alpha = 0;
         [window makeKeyAndVisible];
-        [UIView animateWithDuration:0.35 animations:^{ window.alpha = 1; }];
+        // Spring the interface away into the black screen
+        [UIView animateWithDuration:0.55 delay:0 usingSpringWithDamping:0.85 initialSpringVelocity:0.4 options:0 animations:^{
+            appWindow.transform = CGAffineTransformMakeScale(0.82, 0.82);
+            window.alpha = 1;
+        } completion:nil];
         self->_respringWindow = window;
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
             if (completion) completion();
             // Wait for the interface to reload behind the black screen
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-                [UIView animateWithDuration:0.6 animations:^{
+                UIWindow *newWindow = sceneDelegate.window;
+                appWindow.transform = CGAffineTransformIdentity;
+                newWindow.transform = CGAffineTransformMakeScale(1.25, 1.25);
+                [UIView animateWithDuration:0.4 animations:^{
                     self->_respringWindow.alpha = 0;
+                }];
+                // Bounce the reloaded interface back into place
+                [UIView animateWithDuration:0.9 delay:0 usingSpringWithDamping:0.55 initialSpringVelocity:0.6 options:0 animations:^{
+                    newWindow.transform = CGAffineTransformIdentity;
                 } completion:^(BOOL finished) {
                     self->_respringWindow.hidden = YES;
                     self->_respringWindow = nil;
