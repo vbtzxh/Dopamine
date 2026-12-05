@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: 2579fb6ad0ea98ecee28d72c404f067aba2603c3)
 # Dopamine — Simulator Edition
 
 A **jailbreak simulator** built from the Dopamine app UI. It looks and behaves like the familiar jailbreak flow, but it never exploits the device: every step is simulated and logged.
@@ -6,7 +7,7 @@ A **jailbreak simulator** built from the Dopamine app UI. It looks and behaves l
 
 ## What changed from upstream
 
-- **All exploits removed from the runtime.** The jailbreak engine has been replaced with a simulated flow. No exploit framework is loaded, dlopen-ed or executed, and the exploit load/run/cleanup entry points are inert.
+- **All exploits removed.** Every exploit framework, target, source file and license was deleted from the repository and the Xcode project. The jailbreak engine is now a simulation; the remaining DOExploit classes are inert placeholders.
 - **Works on any iOS version.** Version and device support checks are gone. The support label now reads "Any iOS version (Simulator Edition)".
 - **More themes.** The catalogue grew from 5 to 15 themes: Neon Circuit, Aurora, Midnight, Sunset Glow, Ocean Deep, Forest, Rose Quartz, Carbon, Gold Rush, Ice, plus the originals. All reuse background artwork already shipped with the app.
 - **Persistent simulated state.** A successful simulation is remembered between launches; the Remove Jailbreak option clears it.
@@ -29,8 +30,8 @@ A **jailbreak simulator** built from the Dopamine app UI. It looks and behaves l
 
 ## Building
 
-Same as upstream: open Application/Dopamine.xcodeproj in Xcode and build the Dopamine target. The exploit framework projects still exist in the repository for Xcode project compatibility, but they are never loaded or used by the simulator.
+Open Application/Dopamine.xcodeproj in Xcode and build the Dopamine target. CI builds only the simulator app (no trustcache, BaseBin or exploit frameworks).
 
 ## Version
 
-3.0.13-simulator
+3.0.13-simulator (exploit-free)
