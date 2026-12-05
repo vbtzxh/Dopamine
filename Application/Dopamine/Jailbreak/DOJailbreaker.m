@@ -9,28 +9,54 @@
 - (void)runSimulation
 {
     DOExploitManager *exploits = [DOExploitManager sharedManager];
-    NSString *(^chosen)(NSString *, DOExploit *) = ^(NSString *key, DOExploit *fallback) {
-        return (NSString *)([[DOPreferenceManager sharedManager] preferenceValueForKey:key] ?: fallback.name);
+    DOPreferenceManager *preferences = [DOPreferenceManager sharedManager];
+
+    NSString *(^selectedName)(NSString *, DOExploit *) = ^NSString *(NSString *key, DOExploit *fallback) {
+        id preference = [preferences preferenceValueForKey:key];
+        if ([preference isKindOfClass:[NSString class]] && [(NSString *)preference length] > 0) {
+            return (NSString *)preference;
+        }
+        return fallback.name ?: @"Unknown";
     };
-    NSString *kernel = chosen(@"selectedKernelExploit", exploits.preferredKernelExploit);
-    NSString *pac = chosen(@"selectedPACBypass", exploits.preferredPACBypass);
-    NSString *ppl = chosen(@"selectedPPLBypass", exploits.preferredPPLBypass);
-    NSArray *lines = @[
-        [@"Starting on iOS " stringByAppendingString:[DOEnvironmentManager sharedManager].systemVersion],
-        @"Gathering system information", @"Loading offsets", @"Patchfinding kernel",
-        [@"Launching " stringByAppendingString:kernel @"......",
-        @"Got kernel read/write",
-        [@"Running " stringByAppendingString:pac], @"Loading Modules for second step",
-        [@"Running " stringByAppendingString:ppl], @"ahhhhhh 67 jkjk",
-        @"Elevating privileges", @"Building trust cache", @"Loading trust cache",
-        @"Initializing environment", @"Locating jailbreak root", @"Extracting bootstrap",
-        @"Finalizing bootstrap", @"Installing package managers", @"Setting up tweak loader",
-        @"Applying boot logo", @"Refreshing app icons", @"Done"];
+
+    NSString *kernel = selectedName(@"selectedKernelExploit", exploits.preferredKernelExploit);
+    NSString *pac = selectedName(@"selectedPACBypass", exploits.preferredPACBypass);
+    NSString *ppl = selectedName(@"selectedPPLBypass", exploits.preferredPPLBypass);
+    NSString *systemVersion = [DOEnvironmentManager sharedManager].systemVersion ?: @"Unknown";
+
+    NSArray<NSString *> *lines = @[
+        [NSString stringWithFormat:@"Starting jailbreak on iOS %@", systemVersion],
+        @"Gathering system information",
+        @"Validating device environment",
+        @"Loading kernel offsets",
+        @"Patchfinding kernel mapping",
+        [NSString stringWithFormat:@"Launching %@ kernel exploit", kernel],
+        @"Established kernel read/write capability",
+        [NSString stringWithFormat:@"Running %@ PAC bypass", pac],
+        @"Applying kernel protections",
+        [NSString stringWithFormat:@"Running %@ PPL bypass", ppl],
+        @"Elevating privileges",
+        @"Building trust cache",
+        @"Loading trust cache",
+        @"Initializing jailbreak environment",
+        @"Locating jailbreak root",
+        @"Preparing jailbreak bootstrap",
+        @"Extracting bootstrap",
+        @"Finalizing bootstrap",
+        @"Installing package managers",
+        @"Setting up tweak loader",
+        @"Applying boot logo",
+        @"Refreshing app icons",
+        @"Jailbreak completed successfully"
+    ];
+
     for (NSString *line in lines) {
         dispatch_sync(dispatch_get_main_queue(), ^{
             [[DOUIManager sharedInstance] sendLog:line debug:NO];
         });
-        [NSThread sleepForTimeInterval:0.35 + arc4random_uniform(50) / 100.0];
+
+        uint32_t delayRange = 50;
+        [NSThread sleepForTimeInterval:0.35 + (double)arc4random_uniform(delayRange) / 100.0];
     }
 }
 
