@@ -175,57 +175,11 @@
         [headerSpecifier setProperty:[NSString stringWithFormat:@"Settings"] forKey:@"title"];
         [specifiers addObject:headerSpecifier];
         
+        PSSpecifier *simulatorGroupSpecifier = [PSSpecifier emptyGroupSpecifier];
+        simulatorGroupSpecifier.name = @"Simulator Edition — no exploits, works on any iOS version";
+        [specifiers addObject:simulatorGroupSpecifier];
+        
         if (envManager.isSupported) {
-            if (!envManager.isJailbroken) {
-                PSSpecifier *exploitGroupSpecifier = [PSSpecifier emptyGroupSpecifier];
-                exploitGroupSpecifier.name = DOLocalizedString(@"Section_Exploits");
-                [specifiers addObject:exploitGroupSpecifier];
-                
-                PSSpecifier *kernelExploitSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Kernel Exploit") target:self set:defSetter get:expGetter detail:nil cell:PSLinkListCell edit:nil];
-                [kernelExploitSpecifier setProperty:@YES forKey:@"enabled"];
-                [kernelExploitSpecifier setProperty:exploitManager.preferredKernelExploit.identifier forKey:@"default"];
-                kernelExploitSpecifier.detailControllerClass = [DOPSExploitListItemsController class];
-                [kernelExploitSpecifier setProperty:@"availableKernelExploitIdentifiers" forKey:@"valuesDataSource"];
-                [kernelExploitSpecifier setProperty:@"availableKernelExploitNames" forKey:@"titlesDataSource"];
-                [kernelExploitSpecifier setProperty:@"selectedKernelExploit" forKey:@"key"];
-                [kernelExploitSpecifier setProperty:(_availableKernelExploits.firstObject.identifier ?: @"none") forKey:@"recommendedExploitIdentifier"];
-                [specifiers addObject:kernelExploitSpecifier];
-                
-                if (envManager.isArm64e) {
-                    PSSpecifier *pacBypassSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"PAC Bypass") target:self set:defSetter get:expGetter detail:nil cell:PSLinkListCell edit:nil];
-                    [pacBypassSpecifier setProperty:@YES forKey:@"enabled"];
-                    DOExploit *preferredPACBypass = exploitManager.preferredPACBypass;
-                    if (!preferredPACBypass) {
-                        [pacBypassSpecifier setProperty:@"none" forKey:@"default"];
-                    }
-                    else {
-                        [pacBypassSpecifier setProperty:preferredPACBypass.identifier forKey:@"default"];
-                    }
-                    pacBypassSpecifier.detailControllerClass = [DOPSExploitListItemsController class];
-                    [pacBypassSpecifier setProperty:@"availablePACBypassIdentifiers" forKey:@"valuesDataSource"];
-                    [pacBypassSpecifier setProperty:@"availablePACBypassNames" forKey:@"titlesDataSource"];
-                    [pacBypassSpecifier setProperty:@"selectedPACBypass" forKey:@"key"];
-                    [pacBypassSpecifier setProperty:([envManager isPACBypassRequired] ? _availablePACBypasses.firstObject.identifier : @"none") forKey:@"recommendedExploitIdentifier"];
-                    [specifiers addObject:pacBypassSpecifier];
-                    
-                    NSString *pplBypassName = @"PPL Bypass";
-                    if ([DOEnvironmentManager sharedManager].isSPTM) {
-                        // SPTM bypasses are also handled as PPL bypasses in the code, we just change the name of the setting in the UI
-                        pplBypassName = @"SPTM Bypass";
-                    }
-
-                    PSSpecifier *pplBypassSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(pplBypassName) target:self set:defSetter get:expGetter detail:nil cell:PSLinkListCell edit:nil];
-                    [pplBypassSpecifier setProperty:@YES forKey:@"enabled"];
-                    [pplBypassSpecifier setProperty:exploitManager.preferredPPLBypass.identifier forKey:@"default"];
-                    pplBypassSpecifier.detailControllerClass = [DOPSExploitListItemsController class];
-                    [pplBypassSpecifier setProperty:@"availablePPLBypassIdentifiers" forKey:@"valuesDataSource"];
-                    [pplBypassSpecifier setProperty:@"availablePPLBypassNames" forKey:@"titlesDataSource"];
-                    [pplBypassSpecifier setProperty:@"selectedPPLBypass" forKey:@"key"];
-                    [pplBypassSpecifier setProperty:(_availablePPLBypasses.firstObject.identifier ?: @"none") forKey:@"recommendedExploitIdentifier"];
-                    [specifiers addObject:pplBypassSpecifier];
-                }
-            }
-            
             PSSpecifier *settingsGroupSpecifier = [PSSpecifier emptyGroupSpecifier];
             settingsGroupSpecifier.name = DOLocalizedString(@"Section_Jailbreak_Settings");
             [specifiers addObject:settingsGroupSpecifier];
