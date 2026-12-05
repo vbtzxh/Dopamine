@@ -37,6 +37,9 @@ jobs:
           brew install make
           echo "PATH=$(brew --prefix make)/libexec/gnubin:$PATH" >> $GITHUB_ENV
 
+      - name: Install libarchive
+        run: brew install libarchive
+
       - name: Set Environment Variables
         run: |
           set -x
@@ -53,6 +56,9 @@ jobs:
           set -x
           cd Application/Dopamine/Resources
           ./download_bootstraps.sh
+
+      - name: Build required BaseBin libraries
+        run: gmake -C BaseBin .build .include ChOma XPF libjailbreak
 
       - name: Build simulator app
         run: |
