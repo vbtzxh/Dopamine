@@ -266,11 +266,14 @@
                 [self presentViewController:alertController animated:YES completion:nil];
             }
             else {
-                // No errors
+                // No errors — simulator mode: never fade to black, no userspace reboot happens.
                 [[DOUIManager sharedInstance] completeJailbreak];
-                [self fadeToBlack: ^{
-                    [jailbreaker finalize];
-                }];
+                [jailbreaker finalize];
+                self.hideHomeIndicator = NO;
+                [self.jailbreakBtn.button setTitle:[self jailbreakButtonTitle] forState:UIControlStateNormal];
+                UIAlertController *simulationAlert = [UIAlertController alertControllerWithTitle:@"Simulator" message:@"Simulation complete. Your device was not modified." preferredStyle:UIAlertControllerStyleAlert];
+                [simulationAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+                [self presentViewController:simulationAlert animated:YES completion:nil];
             }
         });
         [self.jailbreakBtn unlockMutex];
