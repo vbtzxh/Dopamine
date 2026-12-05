@@ -176,7 +176,7 @@
         [specifiers addObject:headerSpecifier];
         
         PSSpecifier *simGroupSpecifier = [PSSpecifier emptyGroupSpecifier];
-        simGroupSpecifier.name = @"Simulator";
+        simGroupSpecifier.name = @"VsakTech";
         [specifiers addObject:simGroupSpecifier];
 
         PSSpecifier *simVersionSpecifier = [PSSpecifier preferenceSpecifierNamed:@"iOS Version" target:self set:@selector(setSimulatedVersion:specifier:) get:defGetter detail:nil cell:PSLinkListCell edit:nil];
@@ -188,7 +188,7 @@
         [simVersionSpecifier setProperty:@"simulatedVersions" forKey:@"titlesDataSource"];
         [specifiers addObject:simVersionSpecifier];
 
-        PSSpecifier *simResetSpecifier = [PSSpecifier preferenceSpecifierNamed:@"Reset Simulation" target:self set:defSetter get:defGetter detail:nil cell:PSButtonCell edit:nil];
+        PSSpecifier *simResetSpecifier = [PSSpecifier preferenceSpecifierNamed:@"Reset" target:self set:defSetter get:defGetter detail:nil cell:PSButtonCell edit:nil];
         simResetSpecifier.buttonAction = @selector(resetSimulationPressed);
         [simResetSpecifier setProperty:@YES forKey:@"enabled"];
         [specifiers addObject:simResetSpecifier];

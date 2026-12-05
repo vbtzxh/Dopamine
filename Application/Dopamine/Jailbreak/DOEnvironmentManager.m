@@ -14,7 +14,7 @@
 - (DOPreferenceManager *)prefs { return [DOPreferenceManager sharedManager]; }
 
 - (NSString *)appVersion { return [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"]; }
-- (NSString *)appVersionDisplayString { return [self.appVersion stringByAppendingString:@" Simulator"]; }
+- (NSString *)appVersionDisplayString { return [self.appVersion stringByAppendingString:@" by VsakTech"]; }
 
 - (NSArray<NSString *> *)simulatedVersions
 {
@@ -34,7 +34,7 @@
     return saved ?: UIDevice.currentDevice.systemVersion;
 }
 
-- (NSString *)versionSupportString { return [NSString stringWithFormat:@"Simulating iOS %@", self.systemVersion]; }
+- (NSString *)versionSupportString { return [NSString stringWithFormat:@"iOS %@", self.systemVersion]; }
 - (NSString *)jailbrokenVersion { return self.isJailbroken ? self.appVersion : nil; }
 
 - (BOOL)isInstalledThroughTrollStore { return NO; }
@@ -57,7 +57,7 @@
         UIViewController *top = scene.windows.firstObject.rootViewController;
         for (UIWindow *window in scene.windows) if (window.isKeyWindow) top = window.rootViewController;
         while (top.presentedViewController) top = top.presentedViewController;
-        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Simulator" message:[NSString stringWithFormat:@"%@ is simulated. Nothing happened to your device.", action] preferredStyle:UIAlertControllerStyleAlert];
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Simulator" message:[NSString stringWithFormat:@"%@: demo only, your device was not changed.", action] preferredStyle:UIAlertControllerStyleAlert];
         [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
         [top presentViewController:alert animated:YES completion:nil];
     });

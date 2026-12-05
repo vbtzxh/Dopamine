@@ -25,6 +25,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (UIImage *)generateBootLogo;
 
+@property (nonatomic) float hue;
+
 @end
 
 

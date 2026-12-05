@@ -25,6 +25,7 @@
         self.windowColor = [self colorFromHexString:[dictionary objectForKey:@"windowColor"]];
         self.actionMenuColor = [self colorFromHexString:[dictionary objectForKey:@"actionMenuColor"]];
         self.blur = [[dictionary objectForKey:@"blur"] floatValue];
+        self.hue = [[dictionary objectForKey:@"hue"] floatValue];
         self.titleShadow = [[dictionary objectForKey:@"titleShadow"] boolValue];
     }
     return self;
@@ -41,7 +42,11 @@
 - (UIImage *)image
 {
     if (_image == nil)
-        _image = [[UIImage imageNamed:self.imageName] imageWithBlur:self.blur];
+    {
+        UIImage *base = [UIImage imageNamed:self.imageName];
+        if (self.hue != 0) base = [base imageWithHue:self.hue];
+        _image = [base imageWithBlur:self.blur];
+    }
     return _image;
 }
 
