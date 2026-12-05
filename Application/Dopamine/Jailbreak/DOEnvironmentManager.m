@@ -19,10 +19,6 @@
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
         [spinner startAnimating];
     });
-    UILabel *label = [UILabel new];
-    label.text = @"Simulator";
-    label.font = [UIFont systemFontOfSize:11];
-    label.textColor = [UIColor colorWithWhite:1 alpha:0.35];
     for (UIView *view in @[spinner, label]) {
         view.translatesAutoresizingMaskIntoConstraints = NO;
         [self.view addSubview:view];
