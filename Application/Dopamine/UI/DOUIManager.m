@@ -68,22 +68,7 @@
 
 - (NSArray *)getLatestReleases
 {
-    static dispatch_once_t onceToken;
-    static NSArray *releases;
-    dispatch_once(&onceToken, ^{
-        NSURL *url = [NSURL URLWithString:@"https://api.github.com/repos/opa334/Dopamine/releases"];
-        NSData *data = [NSData dataWithContentsOfURL:url];
-        if (data) {
-            NSError *error;
-            releases = [NSJSONSerialization JSONObjectWithData:data options:kNilOptions error:&error];
-            if (error)
-            {
-                onceToken = 0;
-                releases = @[];
-            }
-        }
-    });
-    return releases;
+    return @[]; // the simulator never checks for or installs updates
 }
 
 - (BOOL)environmentUpdateAvailable

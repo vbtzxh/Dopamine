@@ -1,9 +1,9 @@
-<img src="https://github.com/opa334/Dopamine/assets/52459150/ed04dd3e-d879-456d-9aa3-d4ed44819c7e" width="64" />
+# Dopamine Simulator
 
-# Dopamine
+The [Dopamine](https://github.com/opa334/Dopamine) interface (by opa334 and contributors) as a harmless simulator.
+**It does not jailbreak anything**: no exploits, no respring, no reboot, no system changes, no update downloads.
 
-A rootless semi-untethered jailbreak for iOS 15.0 - 17.3.1 (arm64e), iOS 15.0 - 18.7.1, 26.0 - 26.0.1 (A12/A13) and iOS 15.0 - 18.7.1 (arm64). More details will follow here soon.
+- Runs on arm64 devices with iOS/iPadOS 15.0 or later
+- Choose a simulated iOS version in Settings
 
-Please note that all issues related to version support will be deleted without response.
-
-Official website / download: https://ellekit.space/dopamine/
+Build on a Mac with `make -C Application`, or use the "Build simulator" GitHub Actions workflow. MIT licensed, see `LICENSE.md`.

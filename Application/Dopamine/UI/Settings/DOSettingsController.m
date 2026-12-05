@@ -8,7 +8,7 @@
 #import "DOSettingsController.h"
 #import <objc/runtime.h>
 #import <Photos/Photos.h>
-#import <libjailbreak/util.h>
+#import <LocalAuthentication/LocalAuthentication.h>
 #import "DOUIManager.h"
 #import "DOPkgManagerPickerViewController.h"
 #import "DOHeaderCell.h"
@@ -175,6 +175,24 @@
         [headerSpecifier setProperty:[NSString stringWithFormat:@"Settings"] forKey:@"title"];
         [specifiers addObject:headerSpecifier];
         
+        PSSpecifier *simGroupSpecifier = [PSSpecifier emptyGroupSpecifier];
+        simGroupSpecifier.name = @"Simulator";
+        [specifiers addObject:simGroupSpecifier];
+
+        PSSpecifier *simVersionSpecifier = [PSSpecifier preferenceSpecifierNamed:@"iOS Version" target:self set:@selector(setSimulatedVersion:specifier:) get:defGetter detail:nil cell:PSLinkListCell edit:nil];
+        simVersionSpecifier.detailControllerClass = [DOPSListItemsController class];
+        [simVersionSpecifier setProperty:@YES forKey:@"enabled"];
+        [simVersionSpecifier setProperty:@"simulatedVersion" forKey:@"key"];
+        [simVersionSpecifier setProperty:[envManager systemVersion] forKey:@"default"];
+        [simVersionSpecifier setProperty:@"simulatedVersions" forKey:@"valuesDataSource"];
+        [simVersionSpecifier setProperty:@"simulatedVersions" forKey:@"titlesDataSource"];
+        [specifiers addObject:simVersionSpecifier];
+
+        PSSpecifier *simResetSpecifier = [PSSpecifier preferenceSpecifierNamed:@"Reset Simulation" target:self set:defSetter get:defGetter detail:nil cell:PSButtonCell edit:nil];
+        simResetSpecifier.buttonAction = @selector(resetSimulationPressed);
+        [simResetSpecifier setProperty:@YES forKey:@"enabled"];
+        [specifiers addObject:simResetSpecifier];
+
         if (envManager.isSupported) {
             if (!envManager.isJailbroken) {
                 PSSpecifier *exploitGroupSpecifier = [PSSpecifier emptyGroupSpecifier];
@@ -395,6 +413,25 @@
     return _specifiers;
 }
 
+#pragma mark - Simulator
+
+- (NSArray *)simulatedVersions
+{
+    return [[DOEnvironmentManager sharedManager] simulatedVersions];
+}
+
+- (void)setSimulatedVersion:(id)value specifier:(PSSpecifier *)specifier
+{
+    [self setPreferenceValue:value specifier:specifier];
+    [[DOEnvironmentManager sharedManager] resetSimulation];
+}
+
+- (void)resetSimulationPressed
+{
+    [[DOEnvironmentManager sharedManager] resetSimulation];
+    [DOSceneDelegate relaunch];
+}
+
 #pragma mark - Getters & Setters
 
 - (void)setPreferenceValue:(id)value specifier:(PSSpecifier *)specifier
@@ -486,40 +523,22 @@
 
 - (id)readAppJITEnabled:(PSSpecifier *)specifier
 {
-    DOEnvironmentManager *envManager = [DOEnvironmentManager sharedManager];
-    if (envManager.isJailbroken) {
-        bool v = jbclient_jbsettings_get_bool("markAppsAsDebugged");
-        return @(v);
-    }
     return [self readPreferenceValue:specifier];
 }
 
 - (void)setAppJITEnabled:(id)value specifier:(PSSpecifier *)specifier
 {
     [self setPreferenceValue:value specifier:specifier];
-    DOEnvironmentManager *envManager = [DOEnvironmentManager sharedManager];
-    if (envManager.isJailbroken) {
-        jbclient_platform_jbsettings_set_bool("markAppsAsDebugged", ((NSNumber *)value).boolValue);
-    }
 }
 
 - (id)readJetsamMultiplier:(PSSpecifier *)specifier
 {
-    DOEnvironmentManager *envManager = [DOEnvironmentManager sharedManager];
-    if (envManager.isJailbroken) {
-        double v = jbclient_jbsettings_get_double("jetsamMultiplier");
-        return @((v < 1 || isnan(v)) ? 6 : ceil(v * 2));
-    }
     return [self readPreferenceValue:specifier];
 }
 
 - (void)setJetsamMultiplier:(id)value specifier:(PSSpecifier *)specifier
 {
     [self setPreferenceValue:value specifier:specifier];
-    DOEnvironmentManager *envManager = [DOEnvironmentManager sharedManager];
-    if (envManager.isJailbroken) {
-        jbclient_platform_jbsettings_set_double("jetsamMultiplier", ((NSNumber *)value).doubleValue / 2);
-    }
 }
 
 - (void)setRemoveJailbreakEnabled:(id)value specifier:(PSSpecifier *)specifier
@@ -723,11 +742,6 @@
             [[DOEnvironmentManager sharedManager] reboot];
         }
         else {
-            if (gSystemInfo.jailbreakInfo.rootPath) {
-                free(gSystemInfo.jailbreakInfo.rootPath);
-                gSystemInfo.jailbreakInfo.rootPath = NULL;
-                [[DOEnvironmentManager sharedManager] locateJailbreakRoot];
-            }
             [self reloadSpecifiers];
         }
     }];
