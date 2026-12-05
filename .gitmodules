@@ -1,13 +1,15 @@
-successfully downloaded text file (SHA: 763b93397d853f0b20807698a4f2931db366066a)
 [submodule "BaseBin/ChOma"]
 	path = BaseBin/ChOma
 	url = https://github.com/opa334/ChOma
+
 [submodule "BaseBin/XPF"]
 	path = BaseBin/XPF
 	url = https://github.com/opa334/XPF
+
 [submodule "BaseBin/opainject"]
 	path = BaseBin/opainject
 	url = https://github.com/opa334/opainject
+
 [submodule "BaseBin/_external/modules/litehook"]
 	path = BaseBin/_external/modules/litehook
 	url = https://github.com/opa334/litehook

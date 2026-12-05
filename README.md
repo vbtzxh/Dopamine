@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: 2579fb6ad0ea98ecee28d72c404f067aba2603c3)
 # Dopamine — Simulator Edition
 
 A **jailbreak simulator** built from the Dopamine app UI. It looks and behaves like the familiar jailbreak flow, but it never exploits the device: every step is simulated and logged.
@@ -7,9 +6,9 @@ A **jailbreak simulator** built from the Dopamine app UI. It looks and behaves l
 
 ## What changed from upstream
 
-- **All exploits removed.** Every exploit framework, target, source file and license was deleted from the repository and the Xcode project. The jailbreak engine is now a simulation; the remaining DOExploit classes are inert placeholders.
-- **Works on any iOS version.** Version and device support checks are gone. The support label now reads "Any iOS version (Simulator Edition)".
-- **More themes.** The catalogue grew from 5 to 15 themes: Neon Circuit, Aurora, Midnight, Sunset Glow, Ocean Deep, Forest, Rose Quartz, Carbon, Gold Rush, Ice, plus the originals. All reuse background artwork already shipped with the app.
+- **All exploits removed.** Every exploit framework, Xcode target, source file and license was deleted from the repository. The jailbreak engine is now a simulation; the remaining DOExploit classes are inert placeholders.
+- **Works on any iOS version.** Version and device support checks are gone. The support label reads "Any iOS version (Simulator Edition)".
+- **More themes.** The catalogue grew from 5 to 15 themes: Neon Circuit, Aurora, Midnight, Sunset Glow, Ocean Deep, Forest, Rose Quartz, Carbon, Gold Rush, Ice, plus the originals.
 - **Persistent simulated state.** A successful simulation is remembered between launches; the Remove Jailbreak option clears it.
 
 ## Using the simulator
@@ -26,7 +25,7 @@ A **jailbreak simulator** built from the Dopamine app UI. It looks and behaves l
 - Application/Dopamine/Jailbreak/DOExploitManager.m — loads no exploit frameworks
 - Application/Dopamine/Jailbreak/DOExploit.m — exploit entry points are no-ops
 - Application/Dopamine/UI/Themes/Themes.plist — 15 themes
-- Application/Dopamine/Exploits/README.md — note on the dormant exploit frameworks
+- Application/Dopamine/Exploits/README.md — exploit removal note
 
 ## Building
 
