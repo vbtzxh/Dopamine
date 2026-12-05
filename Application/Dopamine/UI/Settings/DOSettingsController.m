@@ -193,6 +193,11 @@
         [simResetSpecifier setProperty:@YES forKey:@"enabled"];
         [specifiers addObject:simResetSpecifier];
 
+        PSSpecifier *rootPasswordSpecifier = [PSSpecifier preferenceSpecifierNamed:@"Root Password" target:self set:defSetter get:defGetter detail:nil cell:PSButtonCell edit:nil];
+        rootPasswordSpecifier.buttonAction = @selector(rootPasswordPressed);
+        [rootPasswordSpecifier setProperty:@YES forKey:@"enabled"];
+        [specifiers addObject:rootPasswordSpecifier];
+
         if (envManager.isSupported) {
             if (!envManager.isJailbroken) {
                 PSSpecifier *exploitGroupSpecifier = [PSSpecifier emptyGroupSpecifier];
@@ -430,6 +435,22 @@
 {
     [[DOEnvironmentManager sharedManager] resetSimulation];
     [DOSceneDelegate relaunch];
+}
+
+- (void)rootPasswordPressed
+{
+    // Whatever is typed here is never read, stored or sent anywhere
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Root Password" message:@"Demo only. Do not type a real password." preferredStyle:UIAlertControllerStyleAlert];
+    for (NSString *placeholder in @[@"New password", @"Repeat password"]) {
+        [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+            field.placeholder = placeholder;
+            field.secureTextEntry = YES;
+            field.textContentType = UITextContentTypeOneTimeCode; // keeps password autofill away
+        }];
+    }
+    [alert addAction:[UIAlertAction actionWithTitle:@"Done" style:UIAlertActionStyleDefault handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:alert animated:YES completion:nil];
 }
 
 #pragma mark - Getters & Setters

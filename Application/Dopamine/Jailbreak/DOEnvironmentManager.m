@@ -1,7 +1,59 @@
 #import "DOEnvironmentManager.h"
 #import "DOPreferenceManager.h"
+#import "DOSceneDelegate.h"
 
-@implementation DOEnvironmentManager
+// Black screen with a spinner, drawn inside the app only.
+@interface DORespringViewController : UIViewController
+@end
+
+@implementation DORespringViewController
+- (BOOL)prefersStatusBarHidden { return YES; }
+- (BOOL)prefersHomeIndicatorAutoHidden { return YES; }
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    self.view.backgroundColor = UIColor.blackColor;
+    UIActivityIndicatorView *spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleLarge];
+    spinner.color = UIColor.whiteColor;
+    [spinner startAnimating];
+    UILabel *label = [UILabel new];
+    label.text = @"Simulator";
+    label.font = [UIFont systemFontOfSize:11];
+    label.textColor = [UIColor colorWithWhite:1 alpha:0.35];
+    for (UIView *view in @[spinner, label]) {
+        view.translatesAutoresizingMaskIntoConstraints = NO;
+        [self.view addSubview:view];
+        [view.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor].active = YES;
+    }
+    [spinner.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor].active = YES;
+    [label.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-8].active = YES;
+}
+@end
+
+@implementation DOEnvironmentManager {
+    UIWindow *_respringWindow;
+}
+
+- (void)showRespringThen:(void (^)(void))completion
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (self->_respringWindow) return;
+        UIWindowScene *scene = (UIWindowScene *)UIApplication.sharedApplication.connectedScenes.anyObject;
+        UIWindow *window = [[UIWindow alloc] initWithWindowScene:scene];
+        window.windowLevel = UIWindowLevelAlert + 1;
+        window.rootViewController = [DORespringViewController new];
+        [window makeKeyAndVisible];
+        self->_respringWindow = window;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 4 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            if (completion) completion();
+            // Wait for the interface to reload behind the black screen
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+                self->_respringWindow.hidden = YES;
+                self->_respringWindow = nil;
+            });
+        });
+    });
+}
 
 + (instancetype)sharedManager
 {
@@ -63,8 +115,8 @@
     });
 }
 
-- (void)respring { [self notify:@"Respring"]; }
-- (void)rebootUserspace { [self notify:@"Userspace reboot"]; }
+- (void)respring { [self showRespringThen:^{ [DOSceneDelegate relaunch]; }]; }
+- (void)rebootUserspace { [self respring]; }
 - (void)reboot { [self notify:@"Reboot"]; }
 - (void)refreshJailbreakApps { [self notify:@"Refreshing apps"]; }
 - (void)reinstallPackageManagers { [self notify:@"Reinstalling package managers"]; }

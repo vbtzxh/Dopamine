@@ -27,6 +27,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)resetSimulation;
 
 - (void)respring;
+- (void)showRespringThen:(void (^ _Nullable)(void))completion;
 - (void)rebootUserspace;
 - (void)reboot;
 - (void)refreshJailbreakApps;

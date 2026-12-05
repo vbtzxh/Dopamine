@@ -187,8 +187,10 @@
         dispatch_async(dispatch_get_main_queue(), ^{
             [[DOUIManager sharedInstance] completeJailbreak];
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-                [jailbreaker finalize];
-                [DOSceneDelegate relaunch];
+                [[DOEnvironmentManager sharedManager] showRespringThen:^{
+                    [jailbreaker finalize];
+                    [DOSceneDelegate relaunch];
+                }];
             });
         });
         [self.jailbreakBtn unlockMutex];
