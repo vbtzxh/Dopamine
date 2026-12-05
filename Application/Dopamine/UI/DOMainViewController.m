@@ -75,7 +75,7 @@
     //Header
     DOHeaderView *headerView = [[DOHeaderView alloc] initWithImage: [UIImage imageNamed:@"Dopamine"] subtitles: @[
         [DOGlobalAppearance mainSubtitleString:[[DOEnvironmentManager sharedManager] versionSupportString]],
-        [DOGlobalAppearance secondarySubtitleString:@"Simulator \u2022 made by VsakTech"],
+        [DOGlobalAppearance secondarySubtitleString:@"Made by VsakTech"],
     ]];
     
     [stackView addArrangedSubview:headerView];
