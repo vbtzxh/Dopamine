@@ -198,6 +198,11 @@
         [rootPasswordSpecifier setProperty:@YES forKey:@"enabled"];
         [specifiers addObject:rootPasswordSpecifier];
 
+        PSSpecifier *deleteDataSpecifier = [PSSpecifier preferenceSpecifierNamed:@"Delete All App Data" target:self set:defSetter get:defGetter detail:nil cell:PSButtonCell edit:nil];
+        deleteDataSpecifier.buttonAction = @selector(deleteAllDataPressed);
+        [deleteDataSpecifier setProperty:@YES forKey:@"enabled"];
+        [specifiers addObject:deleteDataSpecifier];
+
         if (envManager.isSupported) {
             if (!envManager.isJailbroken) {
                 PSSpecifier *exploitGroupSpecifier = [PSSpecifier emptyGroupSpecifier];
@@ -449,6 +454,22 @@
         }];
     }
     [alert addAction:[UIAlertAction actionWithTitle:@"Done" style:UIAlertActionStyleDefault handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)deleteAllDataPressed
+{
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Delete All App Data" message:@"This erases this app's settings, theme, package manager choices and boot logo image. Nothing else on your device is touched." preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Delete" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+        [[DOPreferenceManager sharedManager] deleteAllPreferences];
+        [[NSFileManager defaultManager] removeItemAtPath:[DOUIManager sharedInstance].bootlogoPath error:nil];
+        [[NSUserDefaults standardUserDefaults] removePersistentDomainForName:NSBundle.mainBundle.bundleIdentifier];
+        [[NSURLCache sharedURLCache] removeAllCachedResponses];
+        [[DOUIManager sharedInstance].logRecord removeAllObjects];
+        [[UIApplication sharedApplication] setAlternateIconName:nil completionHandler:nil];
+        [DOSceneDelegate relaunch];
+    }]];
     [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     [self presentViewController:alert animated:YES completion:nil];
 }

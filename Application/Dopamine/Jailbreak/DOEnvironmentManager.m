@@ -15,7 +15,10 @@
     self.view.backgroundColor = UIColor.blackColor;
     UIActivityIndicatorView *spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleLarge];
     spinner.color = UIColor.whiteColor;
-    [spinner startAnimating];
+    spinner.hidesWhenStopped = YES;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        [spinner startAnimating];
+    });
     UILabel *label = [UILabel new];
     label.text = @"Simulator";
     label.font = [UIFont systemFontOfSize:11];
@@ -42,14 +45,20 @@
         UIWindow *window = [[UIWindow alloc] initWithWindowScene:scene];
         window.windowLevel = UIWindowLevelAlert + 1;
         window.rootViewController = [DORespringViewController new];
+        window.alpha = 0;
         [window makeKeyAndVisible];
+        [UIView animateWithDuration:0.35 animations:^{ window.alpha = 1; }];
         self->_respringWindow = window;
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 4 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
             if (completion) completion();
             // Wait for the interface to reload behind the black screen
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-                self->_respringWindow.hidden = YES;
-                self->_respringWindow = nil;
+                [UIView animateWithDuration:0.6 animations:^{
+                    self->_respringWindow.alpha = 0;
+                } completion:^(BOOL finished) {
+                    self->_respringWindow.hidden = YES;
+                    self->_respringWindow = nil;
+                }];
             });
         });
     });

@@ -24,7 +24,7 @@
     self = [super init];
     if (self) {
         NSString *home = [NSString stringWithUTF8String:getenv("HOME")];
-        _preferencesPath = [home stringByAppendingPathComponent:@"Library/Preferences/com.opa334.Dopamine.plist"];
+        _preferencesPath = [home stringByAppendingPathComponent:@"Library/Preferences/com.vbtzxh.dopaminesimulator.settings.plist"];
         [self loadPreferences];
     }
     return self;
@@ -38,6 +38,12 @@
 - (void)savePreferences
 {
     [_preferences writeToFile:_preferencesPath atomically:YES];
+}
+
+- (void)deleteAllPreferences
+{
+    [[NSFileManager defaultManager] removeItemAtPath:_preferencesPath error:nil];
+    [_preferences removeAllObjects];
 }
 
 - (id)preferenceValueForKey:(NSString *)key

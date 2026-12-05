@@ -23,6 +23,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)setPreferenceValue:(NSObject *)obj forKey:(NSString *)key;
 - (void)removePreferenceValueForKey:(NSString *)key;
 
+- (void)deleteAllPreferences;
+
 @end
 
 NS_ASSUME_NONNULL_END
