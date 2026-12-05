@@ -6,6 +6,7 @@
 //
 
 #import "DOEnvironmentManager.h"
+#import <UIKit/UIKit.h>
 #import "UIImage+JPEG2000.h"
 
 #import <sys/sysctl.h>
@@ -50,13 +51,9 @@ extern char **environ;
     self = [super init];
     if (self) {
         _bootstrapNeedsMigration = NO;
-        _bootstrapper = [[DOBootstrapper alloc] init];
-        if ([self isJailbroken]) {
-            gSystemInfo.jailbreakInfo.rootPath = strdup(jbclient_get_jbroot() ?: "");
-        }
-        else if ([self isInstalledThroughTrollStore]) {
-            [self locateJailbreakRoot];
-        }
+        NSNumber *simulated = [[DOPreferenceManager sharedManager] preferenceValueForKey:@"simulatorJailbroken"];
+        _isJailbroken = simulated.boolValue;
+        if (_isJailbroken) _jailbrokenVersion = @"Simulator";
     }
     return self;
 }
@@ -93,8 +90,7 @@ extern char **environ;
 
 - (NSString *)activePrebootPath
 {
-    NSString *bootManifestString = [NSString stringWithUTF8String:boot_manifest_hash()];
-    return [[self privatePrebootPath] stringByAppendingPathComponent:bootManifestString];
+    return [self privatePrebootPath];
 }
 
 - (void)locateJailbreakRoot
@@ -248,13 +244,7 @@ extern char **environ;
 
 - (BOOL)isInstalledThroughTrollStore
 {
-    static BOOL trollstoreInstallation = NO;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        NSString* trollStoreMarkerPath = [[[NSBundle mainBundle].bundlePath stringByDeletingLastPathComponent] stringByAppendingPathComponent:@"_TrollStore"];
-        trollstoreInstallation = [[NSFileManager defaultManager] fileExistsAtPath:trollStoreMarkerPath];
-    });
-    return trollstoreInstallation;
+    return NO;
 }
 
 - (void)updateJailbreakState
@@ -262,17 +252,8 @@ extern char **environ;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         NSNumber *simulated = [[DOPreferenceManager sharedManager] preferenceValueForKey:@"simulatorJailbroken"];
-        if (simulated.boolValue) {
-            _isJailbroken = YES;
-            _jailbrokenVersion = @"Simulator";
-            return;
-        }
-        char *jbVersionC = NULL;
-        _isJailbroken = jbclient_dopamine_is_jailbroken(&jbVersionC);
-        if (jbVersionC) {
-            _jailbrokenVersion = [NSString stringWithUTF8String:jbVersionC];
-            free(jbVersionC);
-        }
+        _isJailbroken = simulated.boolValue;
+        if (_isJailbroken) _jailbrokenVersion = @"Simulator";
     });
 }
 
@@ -312,12 +293,12 @@ extern char **environ;
 
 - (NSString *)systemVersion
 {
-    return (__bridge NSString *)MGCopyAnswer((__bridge CFStringRef)@"ProductVersion");
+    return [UIDevice currentDevice].systemVersion;
 }
 
 - (BOOL)isBootstrapped
 {
-    return (BOOL)jbinfo(rootPath);
+    return NO;
 }
 
 - (void)runUnsandboxed:(void (^)(void))unsandboxBlock
