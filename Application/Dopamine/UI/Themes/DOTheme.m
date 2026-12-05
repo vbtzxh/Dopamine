@@ -41,7 +41,9 @@
 - (UIImage *)image
 {
     if (_image == nil)
-        _image = [[UIImage imageNamed:self.imageName] imageWithBlur:self.blur];
+        NSBundle *appBundle = [NSBundle bundleForClass:[DOTheme class]];
+        UIImage *baseImage = [UIImage imageNamed:self.imageName inBundle:appBundle compatibleWithTraitCollection:nil] ?: [UIImage imageNamed:self.imageName];
+        _image = [baseImage imageWithBlur:self.blur];
     return _image;
 }
 

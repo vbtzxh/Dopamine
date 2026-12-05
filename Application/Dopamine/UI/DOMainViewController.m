@@ -74,7 +74,8 @@
     }
 
     //Header
-    DOHeaderView *headerView = [[DOHeaderView alloc] initWithImage: [UIImage imageNamed:@"Dopamine"] subtitles: @[
+    UIImage *headerLogo = [UIImage imageNamed:@"Dopamine" inBundle:[NSBundle bundleForClass:[DOMainViewController class]] compatibleWithTraitCollection:nil] ?: [UIImage imageNamed:@"Dopamine"];
+    DOHeaderView *headerView = [[DOHeaderView alloc] initWithImage:headerLogo subtitles: @[
         [DOGlobalAppearance mainSubtitleString:[[DOEnvironmentManager sharedManager] versionSupportString]],
         [DOGlobalAppearance secondarySubtitleString:DOLocalizedString(@"Credits_Made_By")],
     ]];
@@ -92,14 +93,16 @@
             [self.navigationController pushViewController:[[DOSettingsController alloc] init] animated:YES];
         }],
         [UIAction actionWithTitle:DOLocalizedString(@"Menu_Restart_SpringBoard_Title") image:[UIImage systemImageNamed:@"arrow.clockwise" withConfiguration:[DOGlobalAppearance smallIconImageConfiguration]] identifier:@"respring" handler:^(__kindof UIAction * _Nonnull action) {
-            [self fadeToBlack:^{
-                [[DOEnvironmentManager sharedManager] respring];
-            }];
+            [[DOUIManager sharedInstance] sendLog:@"[Simulator] Respring simulated" debug:NO];
+            UIAlertController *respringAlert = [UIAlertController alertControllerWithTitle:@"Simulator" message:@"Respring simulated — your device was not modified." preferredStyle:UIAlertControllerStyleAlert];
+            [respringAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+            [self presentViewController:respringAlert animated:YES completion:nil];
         }],
         [UIAction actionWithTitle:DOLocalizedString(@"Menu_Reboot_Userspace_Title") image:[UIImage systemImageNamed:@"arrow.clockwise.circle" withConfiguration:[DOGlobalAppearance smallIconImageConfiguration]] identifier:@"reboot-userspace" handler:^(__kindof UIAction * _Nonnull action) {
-            [self fadeToBlack:^{
-                [[DOEnvironmentManager sharedManager] rebootUserspace];
-            }];
+            [[DOUIManager sharedInstance] sendLog:@"[Simulator] Userspace reboot simulated" debug:NO];
+            UIAlertController *rebootAlert = [UIAlertController alertControllerWithTitle:@"Simulator" message:@"Userspace reboot simulated — your device was not modified." preferredStyle:UIAlertControllerStyleAlert];
+            [rebootAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+            [self presentViewController:rebootAlert animated:YES completion:nil];
         }],
         [UIAction actionWithTitle:DOLocalizedString(@"Menu_Credits_Title") image:[UIImage systemImageNamed:@"info.circle" withConfiguration:[DOGlobalAppearance smallIconImageConfiguration]] identifier:@"credits" handler:^(__kindof UIAction * _Nonnull action) {
             [self.navigationController pushViewController:[[DOCreditsViewController alloc] init] animated:YES];
@@ -266,11 +269,14 @@
                 [self presentViewController:alertController animated:YES completion:nil];
             }
             else {
-                // No errors
+                // No errors — simulator mode: never fade to black, no userspace reboot happens.
                 [[DOUIManager sharedInstance] completeJailbreak];
-                [self fadeToBlack: ^{
-                    [jailbreaker finalize];
-                }];
+                [jailbreaker finalize];
+                self.hideHomeIndicator = NO;
+                [self.jailbreakBtn.button setTitle:[self jailbreakButtonTitle] forState:UIControlStateNormal];
+                UIAlertController *simulationAlert = [UIAlertController alertControllerWithTitle:@"Simulator" message:@"Simulation complete. Your device was not modified." preferredStyle:UIAlertControllerStyleAlert];
+                [simulationAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+                [self presentViewController:simulationAlert animated:YES completion:nil];
             }
         });
         [self.jailbreakBtn unlockMutex];

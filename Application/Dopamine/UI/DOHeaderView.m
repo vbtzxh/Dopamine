@@ -34,14 +34,29 @@
         ]];
 
         //1 - Add the logo to our stack
+        // LiveContainer / host apps can make +imageNamed: return nil because mainBundle
+        // is not our app bundle. Never build an Auto Layout multiplier from a nil image.
+        UIImage *resolvedImage = image;
+        if (!resolvedImage || resolvedImage.size.width <= 0 || resolvedImage.size.height <= 0) {
+            NSBundle *appBundle = [NSBundle bundleForClass:[DOHeaderView class]];
+            resolvedImage = [UIImage imageNamed:@"Dopamine" inBundle:appBundle compatibleWithTraitCollection:nil];
+        }
+        if (!resolvedImage || resolvedImage.size.width <= 0 || resolvedImage.size.height <= 0) {
+            resolvedImage = [UIImage systemImageNamed:@"lock.open"];
+        }
+        CGFloat aspectRatio = 1.0;
+        if (resolvedImage && resolvedImage.size.width > 0 && resolvedImage.size.height > 0) {
+            aspectRatio = resolvedImage.size.width / resolvedImage.size.height;
+        }
+
         self.logoView = [[UIImageView alloc] init];
         self.logoView.translatesAutoresizingMaskIntoConstraints = NO;
-        self.logoView.image = [image imageWithAlignmentRectInsets:UIEdgeInsetsMake(7, 0, -7, 0)];
+        self.logoView.image = [resolvedImage imageWithAlignmentRectInsets:UIEdgeInsetsMake(7, 0, -7, 0)];
         [stackView addArrangedSubview:self.logoView];
 
         [NSLayoutConstraint activateConstraints:@[
             [self.logoView.heightAnchor constraintEqualToConstant:40],
-            [self.logoView.widthAnchor constraintEqualToAnchor:self.logoView.heightAnchor multiplier:image.size.width / image.size.height],
+            [self.logoView.widthAnchor constraintEqualToAnchor:self.logoView.heightAnchor multiplier:aspectRatio],
         ]];
 
         //3 - Add our subtitles to our stack

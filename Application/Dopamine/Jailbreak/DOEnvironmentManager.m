@@ -6,6 +6,7 @@
 //
 
 #import "DOEnvironmentManager.h"
+#import <UIKit/UIKit.h>
 #import "UIImage+JPEG2000.h"
 
 #import <sys/sysctl.h>
@@ -50,13 +51,9 @@ extern char **environ;
     self = [super init];
     if (self) {
         _bootstrapNeedsMigration = NO;
-        _bootstrapper = [[DOBootstrapper alloc] init];
-        if ([self isJailbroken]) {
-            gSystemInfo.jailbreakInfo.rootPath = strdup(jbclient_get_jbroot() ?: "");
-        }
-        else if ([self isInstalledThroughTrollStore]) {
-            [self locateJailbreakRoot];
-        }
+        NSNumber *simulated = [[DOPreferenceManager sharedManager] preferenceValueForKey:@"simulatorJailbroken"];
+        _isJailbroken = simulated.boolValue;
+        if (_isJailbroken) _jailbrokenVersion = @"Simulator";
     }
     return self;
 }
@@ -93,8 +90,7 @@ extern char **environ;
 
 - (NSString *)activePrebootPath
 {
-    NSString *bootManifestString = [NSString stringWithUTF8String:boot_manifest_hash()];
-    return [[self privatePrebootPath] stringByAppendingPathComponent:bootManifestString];
+    return [self privatePrebootPath];
 }
 
 - (void)locateJailbreakRoot
@@ -243,47 +239,21 @@ extern char **environ;
 
 - (NSString *)versionSupportString
 {
-    cpu_subtype_t cpuFamily = 0;
-    size_t cpuFamilySize = sizeof(cpuFamily);
-    sysctlbyname("hw.cpufamily", &cpuFamily, &cpuFamilySize, NULL, 0);
-    
-    if ([self isArm64e]) {
-        if (cpuFamily == CPUFAMILY_ARM_VORTEX_TEMPEST || cpuFamily == CPUFAMILY_ARM_LIGHTNING_THUNDER) {
-            return @"iOS 15.0 - 18.7.1, 26.0 - 26.0.1 (A12/A13, PPL)";
-        }
-        else if (![self isSPTM]) {
-            return @"iOS 15.0 - 17.3.1 (PPL)";
-        }
-        else {
-            return @"iOS 17.0 - 17.3.1 (SPTM)";
-        }
-    }
-    else {
-        return @"iOS 15.0 - 18.7.1 (arm64)";
-    }
+    return @"Any iOS version (Simulator Edition)";
 }
 
 - (BOOL)isInstalledThroughTrollStore
 {
-    static BOOL trollstoreInstallation = NO;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        NSString* trollStoreMarkerPath = [[[NSBundle mainBundle].bundlePath stringByDeletingLastPathComponent] stringByAppendingPathComponent:@"_TrollStore"];
-        trollstoreInstallation = [[NSFileManager defaultManager] fileExistsAtPath:trollStoreMarkerPath];
-    });
-    return trollstoreInstallation;
+    return NO;
 }
 
 - (void)updateJailbreakState
 {
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        char *jbVersionC = NULL;
-        _isJailbroken = jbclient_dopamine_is_jailbroken(&jbVersionC);
-        if (jbVersionC) {
-            _jailbrokenVersion = [NSString stringWithUTF8String:jbVersionC];
-            free(jbVersionC);
-        }
+        NSNumber *simulated = [[DOPreferenceManager sharedManager] preferenceValueForKey:@"simulatorJailbroken"];
+        _isJailbroken = simulated.boolValue;
+        if (_isJailbroken) _jailbrokenVersion = @"Simulator";
     });
 }
 
@@ -323,12 +293,12 @@ extern char **environ;
 
 - (NSString *)systemVersion
 {
-    return (__bridge NSString *)MGCopyAnswer((__bridge CFStringRef)@"ProductVersion");
+    return [UIDevice currentDevice].systemVersion;
 }
 
 - (BOOL)isBootstrapped
 {
-    return (BOOL)jbinfo(rootPath);
+    return NO;
 }
 
 - (void)runUnsandboxed:(void (^)(void))unsandboxBlock
@@ -777,21 +747,8 @@ extern char **environ;
 
 - (BOOL)isSupported
 {
-    //cpu_subtype_t cpuFamily = 0;
-    //size_t cpuFamilySize = sizeof(cpuFamily);
-    //sysctlbyname("hw.cpufamily", &cpuFamily, &cpuFamilySize, NULL, 0);
-    //if (cpuFamily == CPUFAMILY_ARM_TYPHOON) return false; // A8X is unsupported for now (due to 4k page size)
-    
-    DOExploitManager *exploitManager = [DOExploitManager sharedManager];
-    if ([exploitManager availableExploitsForType:EXPLOIT_TYPE_KERNEL].count) {
-        if (![self isPACBypassRequired] || [exploitManager availableExploitsForType:EXPLOIT_TYPE_PAC].count) {
-            if (![self isPPLBypassRequired] || [exploitManager availableExploitsForType:EXPLOIT_TYPE_PPL].count) {
-                return true;
-            }
-        }
-    }
-    
-    return false;
+    // Simulator Edition: every device and iOS version is supported.
+    return YES;
 }
 
 - (BOOL)deviceSupportsFaceID
