@@ -95,7 +95,7 @@
     return saved ?: UIDevice.currentDevice.systemVersion;
 }
 
-- (NSString *)versionSupportString { return @"\u2022 iOS 15 - 27.2 beta 1"; }
+- (NSString *)versionSupportString { return @"iOS 15 - 27.2 beta 1"; }
 - (NSString *)jailbrokenVersion { return self.isJailbroken ? self.appVersion : nil; }
 
 - (BOOL)isInstalledThroughTrollStore { return NO; }
