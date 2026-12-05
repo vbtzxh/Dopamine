@@ -29,14 +29,6 @@
     spinner.hidesWhenStopped = YES;
     [self.view addSubview:spinner];
 
-    UILabel *label = [[UILabel alloc] initWithFrame:CGRectZero];
-    label.translatesAutoresizingMaskIntoConstraints = NO;
-    label.text = @"Restarting user interface…";
-    label.textColor = UIColor.whiteColor;
-    label.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
-    label.textAlignment = NSTextAlignmentCenter;
-    [self.view addSubview:label];
-
     [NSLayoutConstraint activateConstraints:@[
         [spinner.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
         [spinner.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor],
