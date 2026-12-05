@@ -1,9 +1,36 @@
-<img src="https://github.com/opa334/Dopamine/assets/52459150/ed04dd3e-d879-456d-9aa3-d4ed44819c7e" width="64" />
+# Dopamine — Simulator Edition
 
-# Dopamine
+A **jailbreak simulator** built from the Dopamine app UI. It looks and behaves like the familiar jailbreak flow, but it never exploits the device: every step is simulated and logged.
 
-A rootless semi-untethered jailbreak for iOS 15.0 - 17.3.1 (arm64e), iOS 15.0 - 18.7.1, 26.0 - 26.0.1 (A12/A13) and iOS 15.0 - 18.7.1 (arm64). More details will follow here soon.
+> Simulator only. It does not install a jailbreak, run exploits, bypass code signing, or modify the system. For demos, UI testing and fun.
 
-Please note that all issues related to version support will be deleted without response.
+## What changed from upstream
 
-Official website / download: https://ellekit.space/dopamine/
+- **All exploits removed.** Every exploit framework, Xcode target, source file and license was deleted from the repository. The jailbreak engine is now a simulation; the remaining DOExploit classes are inert placeholders.
+- **Works on any iOS version.** Version and device support checks are gone. The support label reads "Any iOS version (Simulator Edition)".
+- **More themes.** The catalogue grew from 5 to 15 themes: Neon Circuit, Aurora, Midnight, Sunset Glow, Ocean Deep, Forest, Rose Quartz, Carbon, Gold Rush, Ice, plus the originals.
+- **Persistent simulated state.** A successful simulation is remembered between launches; the Remove Jailbreak option clears it.
+
+## Using the simulator
+
+1. Build and install the app.
+2. Tap the jailbreak button. The app walks through the familiar steps and emits "[Simulator]" log lines.
+3. The app reports a successful simulated jailbreak. No reboot, respring or userspace reboot actually occurs.
+4. Open Settings to switch between 15 themes, or enable Remove Jailbreak to reset the simulated state.
+
+## Project layout
+
+- Application/Dopamine/Jailbreak/DOJailbreaker.m — simulated jailbreak flow (no exploits)
+- Application/Dopamine/Jailbreak/DOEnvironmentManager.m — all versions supported, simulated jailbreak state
+- Application/Dopamine/Jailbreak/DOExploitManager.m — loads no exploit frameworks
+- Application/Dopamine/Jailbreak/DOExploit.m — exploit entry points are no-ops
+- Application/Dopamine/UI/Themes/Themes.plist — 15 themes
+- Application/Dopamine/Exploits/README.md — exploit removal note
+
+## Building
+
+Open Application/Dopamine.xcodeproj in Xcode and build the Dopamine target. CI builds only the simulator app (no trustcache, BaseBin or exploit frameworks).
+
+## Version
+
+3.0.13-simulator (exploit-free)
