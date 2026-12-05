@@ -18,14 +18,14 @@
     NSArray *lines = @[
         [@"Starting on iOS " stringByAppendingString:[DOEnvironmentManager sharedManager].systemVersion],
         @"Gathering system information", @"Loading offsets", @"Patchfinding kernel",
-        [@"Launching " stringByAppendingString:kernel], @"Spraying noodles", @"Winning the hamster race",
-        @"Got imaginary read/write",
-        [@"Running " stringByAppendingString:pac], @"Feeding the PAC muncher",
-        [@"Running " stringByAppendingString:ppl], @"Wobbling the jelly wall",
+        [@"Launching " stringByAppendingString:kernel @"......",
+        @"Got kernel read/write",
+        [@"Running " stringByAppendingString:pac], @"Loading Modules for second step",
+        [@"Running " stringByAppendingString:ppl], @"ahhhhhh 67 jkjk",
         @"Elevating privileges", @"Building trust cache", @"Loading trust cache",
         @"Initializing environment", @"Locating jailbreak root", @"Extracting bootstrap",
         @"Finalizing bootstrap", @"Installing package managers", @"Setting up tweak loader",
-        @"Applying boot logo", @"Refreshing app icons", @"Done, respringing"];
+        @"Applying boot logo", @"Refreshing app icons", @"Done"];
     for (NSString *line in lines) {
         dispatch_sync(dispatch_get_main_queue(), ^{
             [[DOUIManager sharedInstance] sendLog:line debug:NO];
