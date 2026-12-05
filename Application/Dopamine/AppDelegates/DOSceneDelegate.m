@@ -49,6 +49,14 @@
 
 
 - (void)sceneDidBecomeActive:(UIScene *)scene {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        dispatch_async(dispatch_get_main_queue(), ^{
+            UIAlertController *notice = [UIAlertController alertControllerWithTitle:@"Made by VsakTech" message:@"Everything in this app is visual and fake. It does not jailbreak or change your device." preferredStyle:UIAlertControllerStyleAlert];
+            [notice addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+            [self.window.rootViewController presentViewController:notice animated:YES completion:nil];
+        });
+    });
     // Called when the scene has moved from an inactive state to an active state.
     // Use this method to restart any tasks that were paused (or not yet started) when the scene was inactive.
 }
