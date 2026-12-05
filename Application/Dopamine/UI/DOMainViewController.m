@@ -74,7 +74,8 @@
     }
 
     //Header
-    DOHeaderView *headerView = [[DOHeaderView alloc] initWithImage: [UIImage imageNamed:@"Dopamine"] subtitles: @[
+    UIImage *headerLogo = [UIImage imageNamed:@"Dopamine" inBundle:[NSBundle bundleForClass:[DOMainViewController class]] compatibleWithTraitCollection:nil] ?: [UIImage imageNamed:@"Dopamine"];
+    DOHeaderView *headerView = [[DOHeaderView alloc] initWithImage:headerLogo subtitles: @[
         [DOGlobalAppearance mainSubtitleString:[[DOEnvironmentManager sharedManager] versionSupportString]],
         [DOGlobalAppearance secondarySubtitleString:DOLocalizedString(@"Credits_Made_By")],
     ]];
